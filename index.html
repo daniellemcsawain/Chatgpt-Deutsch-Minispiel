@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deutsch Minispiel</title>
+
+<!-- Pixel font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg1:#0b0620;
+--bg2:#02020a;
+--neonC:#00ffff;
+--neonM:#ff2bd6;
+--panel: rgba(0,0,0,.70);
+--panel2: rgba(255,255,255,.06);
+--stroke: rgba(255,255,255,.18);
+--text: rgba(255,255,255,.92);
+--muted: rgba(255,255,255,.70);
+}
+
+*{ box-sizing:border-box; }
+body{
+margin:0;
+color:var(--text);
+font-family:"Press Start 2P", system-ui, Arial;
+background:
+radial-gradient(1200px 700px at 20% 10%, rgba(0,255,255,.20), transparent 55%),
+radial-gradient(900px 600px at 80% 20%, rgba(255,43,214,.18), transparent 55%),
+linear-gradient(180deg, var(--bg1), var(--bg2));
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* subtle pixel-ish scanlines */
+body::before{
+content:"";
+position:fixed; inset:0;
+pointer-events:none;
+background:
+repeating-linear-gradient(
+to bottom,
+rgba(255,255,255,.04) 0px,
+rgba(255,255,255,.04) 1px,
+transparent 2px,
+transparent 6px
+);
+mix-blend-mode:overlay;
+opacity:.35;
+}
+
+/* Header */
+.header{
+position:sticky;
+top:0;
+z-index:10;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 22px;
+background: rgba(0,0,0,.75);
+border-bottom:2px solid rgba(255,255,255,.14);
+box-shadow: 0 10px 40px rgba(0,0,0,.55);
+backdrop-filter: blur(6px);
+}
+.logo{
+font-size:12px;
+letter-spacing:1px;
+color:var(--neonC);
+text-shadow: 0 0 10px rgba(0,255,255,.55);
+line-height:1.4;
+}
+.nav a{
+color:white;
+text-decoration:none;
+margin-left:14px;
+font-size:10px;
+opacity:.9;
+}
+.nav a:hover{
+color:var(--neonM);
+text-shadow: 0 0 10px rgba(255,43,214,.6);
+}
+
+/* Layout */
+.wrap{
+width:min(980px, 92vw);
+margin:32px auto 60px;
+display:grid;
+gap:18px;
+}
+
+.hero{
+border:2px solid var(--stroke);
+background: linear-gradient(180deg, var(--panel), rgba(0,0,0,.55));
+box-shadow:
+0 0 0 4px rgba(0,255,255,.10),
+0 25px 80px rgba(0,0,0,.65);
+padding:18px;
+border-radius:14px;
+position:relative;
+overflow:hidden;
+}
+
+.hero::after{
+content:"";
+position:absolute; inset:-2px;
+border-radius:14px;
+background: linear-gradient(90deg, rgba(0,255,255,.25), rgba(255,43,214,.20), rgba(0,255,255,.25));
+filter: blur(18px);
+opacity:.35;
+z-index:0;
+}
+
+.hero > *{ position:relative; z-index:1; }
+
+h1{
+margin:0 0 10px;
+font-size:16px;
+line-height:1.5;
+text-shadow: 3px 3px rgba(255,43,214,.45);
+}
+
+.sub{
+margin:0;
+font-size:10px;
+color:var(--muted);
+line-height:1.7;
+}
+
+.dialogue{
+margin-top:14px;
+border:2px solid rgba(255,255,255,.18);
+background: rgba(0,0,0,.65);
+padding:14px;
+border-radius:12px;
+box-shadow: inset 0 0 0 2px rgba(0,255,255,.10);
+}
+
+.dialogue .prompt{
+font-size:11px;
+color:white;
+text-shadow: 0 0 10px rgba(0,255,255,.35);
+line-height:1.6;
+}
+
+/* Character menu */
+.grid{
+display:grid;
+grid-template-columns: 1fr;
+gap:12px;
+margin-top:14px;
+}
+@media (min-width: 860px){
+.grid{ grid-template-columns: 1fr 1fr; }
+}
+
+.card{
+display:flex;
+gap:12px;
+align-items:center;
+padding:12px;
+border-radius:14px;
+border:2px solid rgba(255,255,255,.14);
+background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.25));
+box-shadow: 0 10px 30px rgba(0,0,0,.45);
+text-decoration:none;
+color:var(--text);
+transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.card:hover{
+transform: translateY(-2px);
+border-color: rgba(0,255,255,.45);
+box-shadow: 0 0 0 3px rgba(0,255,255,.12), 0 18px 40px rgba(0,0,0,.55);
+}
+
+.pfp{
+width:64px;
+height:64px;
+border-radius:12px;
+border:2px solid rgba(255,255,255,.18);
+background: rgba(0,0,0,.35);
+display:grid;
+place-items:center;
+overflow:hidden;
+flex: 0 0 auto;
+}
+.pfp img{
+width:100%;
+height:100%;
+object-fit:cover;
+image-rendering: pixelated;
+}
+
+.meta{
+text-align:left;
+line-height:1.55;
+min-width:0;
+}
+.name{
+font-size:11px;
+color:white;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+.role{
+font-size:9px;
+color:var(--muted);
+margin-top:6px;
+}
+.quote{
+font-size:9px;
+margin-top:8px;
+color: rgba(255,255,255,.85);
+opacity:.95;
+}
+
+.footerHint{
+margin-top:16px;
+font-size:8px;
+color:rgba(255,255,255,.55);
+line-height:1.7;
+}
+
+.badgeRow{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:12px;
+}
+.badge{
+font-size:8px;
+padding:8px 10px;
+border-radius:999px;
+border:1px solid rgba(255,255,255,.16);
+background: rgba(0,0,0,.35);
+color: rgba(255,255,255,.82);
+}
+</style>
+</head>
+
+<body>
+<div class="header">
+<div class="logo">Lerne Deutsch<br>mit deutschen Geschichten</div>
+
+<div class="nav">
+<a href="#">Home</a>
+<a href="about.html">About</a>
+<a href="contacts.html">Contact</a>
+</div>
+</div>
+
+<main class="wrap">
+<section class="hero">
+<h1>DEUTSCH MINISPIEL</h1>
+<p class="sub">
+A 90s-style student RPG where you learn German by choosing what to text.
+Your choices change friendships, drama, and your date tonight.
+</p>
+
+<div class="badgeRow">
+<div class="badge">📚 German practice</div>
+<div class="badge">🧠 Learn by story</div>
+</div>
+
+<div class="dialogue">
+<div class="prompt">YOUR PHONE BUZZES…<br><br>WHO DO YOU TEXT?</div>
+</div>
+
+<div class="grid">
+<a class="card" href="ludwig.html">
+<div class="pfp">
+<img src="Ludwig.png" alt="Ludwig">
+</div>
+<div class="meta">
+<div class="name">📱 Ludwig</div>
+<div class="role">Best friend • chaos energy • helps you translate slang</div>
+<div class="quote">“Ey, hast du die Hausaufgaben gemacht?”</div>
+</div>
+</a>
+
+<a class="card" href="frank.html">
+<div class="pfp">
+<img src="Frank.png" alt="Frank">
+</div>
+<div class="meta">
+<div class="name">📱 Frank</div>
+<div class="role">Bully • tests your confidence • mean texts = harder German</div>
+<div class="quote">“Warum lernst du Deutsch? Nerd.”</div>
+</div>
+</a>
+
+<a class="card" href="anna.html">
+<div class="pfp">
+<img src="anna.png" alt="Anna">
+</div>
+<div class="meta">
+<div class="name">📱 Anna</div>
+<div class="role">Smart classmate • study partner • gives grammar tips</div>
+<div class="quote">“Willst du zusammen Deutsch üben?”</div>
+</div>
+</a>
+
+<a class="card" href="petra.html">
+<div class="pfp">
+<img src="Petra.png" alt="Petra">
+</div>
+<div class="meta">
+<div class="name">📱 Petra</div>
+<div class="role">Your date tonight • flirty + nervous • choose the right tone</div>
+<div class="quote">“Freust du dich auf heute Abend?”</div>
+</div>
+</a>
+</div>
+</section>
+</main>
+</body>
+</html>
