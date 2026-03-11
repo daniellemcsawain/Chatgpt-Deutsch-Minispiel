@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anna Chat Story</title>
+
+<style>
+:root{
+  --bg: #0b0f1a;
+  --phone: rgba(255,255,255,0.08);
+  --stroke: rgba(255,255,255,0.16);
+  --text: rgba(255,255,255,0.92);
+  --muted: rgba(255,255,255,0.62);
+  --me: rgba(120, 86, 255, 0.35);
+  --bot: rgba(255,255,255,0.12);
+  --shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color: var(--text);
+  background: radial-gradient(900px 600px at 20% 20%, rgba(120,86,255,.25), transparent 60%),
+              radial-gradient(900px 600px at 80% 60%, rgba(0,200,255,.18), transparent 55%),
+              radial-gradient(900px 600px at 50% 90%, rgba(255,120,190,.12), transparent 60%),
+              var(--bg);
+  overflow:hidden;
+}
+
+/* subtle moving background */
+.float{
+  position:fixed; inset:-40%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,.06), transparent 45%),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.05), transparent 45%),
+    radial-gradient(circle at 55% 30%, rgba(255,255,255,.04), transparent 40%);
+  filter: blur(18px);
+  animation: drift 18s linear infinite;
+  pointer-events:none;
+  opacity:.9;
+}
+@keyframes drift{
+  0%{ transform: translate3d(-2%, -2%, 0) rotate(0deg); }
+  50%{ transform: translate3d(2%, 2%, 0) rotate(6deg); }
+  100%{ transform: translate3d(-2%, -2%, 0) rotate(0deg); }
+}
+
+.phone{
+  width:min(420px, 92vw);
+  height:min(820px, 92vh);
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+  border: 1px solid var(--stroke);
+  border-radius: 34px;
+  box-shadow: var(--shadow);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  backdrop-filter: blur(10px);
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.18);
+}
+
+.avatar{
+  width:44px; height:44px;
+  border-radius:999px;
+  border: 2px solid rgba(255,255,255,0.22);
+  object-fit:cover;
+  background: rgba(255,255,255,0.06);
+  flex:0 0 auto;
+}
+
+.titlewrap{ line-height:1.1; }
+.titlewrap .name{ font-weight:700; font-size:14px; }
+.titlewrap .status{ font-size:12px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+.dot{ width:8px; height:8px; border-radius:999px; background:#27ff7a; box-shadow:0 0 14px rgba(39,255,122,.35); }
+
+.controls{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  background: rgba(255,255,255,0.06);
+  font-size:12px;
+  color: var(--muted);
+  user-select:none;
+}
+.pill input{ accent-color: white; }
+
+.chat{
+  flex:1;
+  padding: 16px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.bubble{
+  max-width: 82%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  animation: pop .14s ease-out;
+  white-space: pre-wrap;
+}
+@keyframes pop{ from{ transform: translateY(6px); opacity:0; } to{ transform: translateY(0); opacity:1; } }
+
+.bot{
+  align-self:flex-start;
+  background: var(--bot);
+  border-top-left-radius: 8px;
+}
+.me{
+  align-self:flex-end;
+  background: var(--me);
+  border-top-right-radius: 8px;
+}
+
+.meta{
+  margin-top:6px;
+  font-size:11px;
+  color: rgba(255,255,255,0.55);
+}
+
+.typingRow{
+  padding: 10px 16px 0 16px;
+  height: 22px;
+  color: rgba(255,255,255,0.6);
+  font-size: 12px;
+}
+
+.composer{
+  padding: 10px 12px 12px 12px;
+  border-top: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.18);
+}
+
+.inputRow{
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+}
+
+.textbox{
+  flex:1;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+}
+
+textarea{
+  width:100%;
+  resize:none;
+  border:0;
+  outline:none;
+  background:transparent;
+  color: var(--text);
+  font-size:14px;
+  line-height:1.35;
+  max-height:90px;
+  min-height:22px;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+  padding: 12px 14px;
+  border-radius: 16px;
+  color: white;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.18);
+  transition: transform .08s ease, background .2s ease;
+}
+button:hover{ background: rgba(255,255,255,0.18); }
+button:active{ transform: translateY(1px); }
+
+.keyboard{
+  margin-top: 10px;
+  border-radius: 18px;
+  padding: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+.row{
+  display:grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap:6px;
+  margin-bottom:6px;
+}
+.key{
+  text-align:center;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: rgba(255,255,255,0.82);
+  font-size: 12px;
+  user-select:none;
+}
+.row:last-child{ margin-bottom:0; }
+.row.r2{ grid-template-columns: repeat(9, 1fr); margin-left: 12px; margin-right: 12px; }
+.row.r3{ grid-template-columns: 1.2fr repeat(7, 1fr) 1.2fr; }
+.row.r4{ grid-template-columns: 1.5fr 1fr 4fr 1fr 1.5fr; }
+.key.wide{ font-size: 12px; }
+
+.hint{
+  position:absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  opacity: .9;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+<div class="float"></div>
+
+<div class="phone" role="application" aria-label="Chat story phone">
+  <div class="hint">Tip: press Enter to send • Shift+Enter = new line</div>
+
+  <div class="topbar">
+    <img class="avatar" src="anna.png" alt="anna avatar" />
+    <div class="titlewrap">
+      <div class="name">Anna</div>
+      <div class="status"><span class="dot"></span><span id="statusText">online</span></div>
+    </div>
+
+    <div class="controls">
+      <label class="pill" title="Turn on German replies for Anna">
+        <input id="deToggle" type="checkbox" />
+        German mode
+      </label>
+    </div>
+  </div>
+
+  <div id="chat" class="chat" aria-live="polite"></div>
+  <div class="typingRow" id="typingRow"></div>
+
+  <div class="composer">
+    <div class="inputRow">
+      <div class="textbox">
+        <textarea id="input" rows="1" placeholder="Message Ludwig…"></textarea>
+      </div>
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div class="keyboard" aria-hidden="true">
+      <div class="row">
+        <div class="key">Q</div><div class="key">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div>
+        <div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div>
+      </div>
+      <div class="row r2">
+        <div class="key">A</div><div class="key">S</div><div class="key">D</div><div class="key">F</div><div class="key">G</div>
+        <div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div>
+      </div>
+      <div class="row r3">
+        <div class="key wide">123</div>
+        <div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div>
+        <div class="key">B</div><div class="key">N</div><div class="key">M</div>
+        <div class="key wide">⌫</div>
+      </div>
+      <div class="row r4">
+        <div class="key wide">😊</div>
+        <div class="key wide">🌐</div>
+        <div class="key wide">space</div>
+        <div class="key wide">.</div>
+        <div class="key wide">return</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------------------------
+// Anna Chat Logic (English first; German optional via checkbox)
+// ---------------------------
+
+const chatEl = document.getElementById("chat");
+const inputEl = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const typingRow = document.getElementById("typingRow");
+const deToggle = document.getElementById("deToggle");
+
+// State
+const memory = { majorEN:"", majorDE:"" };
+const state  = { majorChatActive:false, majorChatStep:0, lastTopic:"" };
+
+// Majors: accept German input (you can add more later)
+const MAJOR_MAP_DE_TO_EN = {
+  "informatik": "Computer Science",
+  "betriebswirtschaftslehre": "Business Administration",
+  "psychologie": "Psychology",
+  "biologie": "Biology",
+  "ökonomie": "Economics",
+  "okonomie": "Economics",
+  "englisch": "English",
+  "soziologie": "Sociology",
+  "politikwissenschaft": "Political Science",
+  "mathematik": "Mathematics",
+  "chemie": "Chemistry",
+  "physik": "Physics",
+  "musik": "Music",
+  "geschichte": "History",
+  "geographie": "Geography",
+  "philosophie": "Philosophy",
+  "spanisch": "Spanish",
+  "journalismus": "Journalism",
+  "tanz": "Dance",
+  "film": "Film"
+};
+
+const MAJOR_KEYS_DE = Object.keys(MAJOR_MAP_DE_TO_EN).sort((a,b)=>a.localeCompare(b,"de"));
+
+function nowTime(){
+  return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+
+function addBubble(text, who="bot"){
+  const bubble = document.createElement("div");
+  bubble.className = `bubble ${who}`;
+  bubble.textContent = text;
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = nowTime();
+
+  bubble.appendChild(meta);
+  chatEl.appendChild(bubble);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function setTyping(isTyping){
+  typingRow.textContent = isTyping ? "Ludwig is typing…" : "";
+}
+
+function autosize(){
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 90) + "px";
+}
+
+function normalize(s){
+  return (s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s!?=:\-]/gu, "");
+}
+
+function afterColon(msg){
+  const idx = msg.indexOf(":");
+  if (idx === -1) return "";
+  return msg.slice(idx + 1).trim();
+}
+
+function prettyDE(deKey){
+  return (deKey || "")
+    .split(" ")
+    .map(w => w ? (w[0].toUpperCase() + w.slice(1)) : w)
+    .join(" ");
+}
+
+// German ending rule
+function endLineDE(text){
+  const suffix = " Bis gleich im Unterricht.";
+  const t = (text || "").trim();
+  if (!t) return suffix.trim();
+  if (t.toLowerCase().endsWith(suffix.trim().toLowerCase())) return t;
+  return t + suffix;
+}
+
+// One responder that chooses language based on toggle
+async function botRespond(textEN, textDE){
+  const germanOn = !!deToggle.checked;
+  const raw = germanOn ? (textDE || textEN) : (textEN || textDE);
+  const finalText = germanOn ? endLineDE(raw) : raw;
+
+  setTyping(true);
+  const delay = Math.min(1400, 350 + finalText.length * 14);
+  await new Promise(r => setTimeout(r, delay));
+  setTyping(false);
+
+  addBubble(finalText, "bot");
+}
+
+function listMajors(){
+  // Shows German inputs so you know what to type
+  const lines = MAJOR_KEYS_DE.map(k => "• " + prettyDE(k)).join("\n");
+  return lines || "No majors added yet.";
+}
+
+function trySetMajorFromGerman(userText){
+  let candidate = normalize(userText);
+
+  // Allow "STUDIENGANG: Informatik" etc.
+  if (candidate.startsWith("studiengang:") || candidate.startsWith("major:") || candidate.startsWith("degree:")){
+    candidate = normalize(afterColon(userText));
+  }
+
+  // Strip common starts
+  candidate = candidate
+    .replace(/^ich studiere\s+/i, "")
+    .replace(/^mein studiengang ist\s+/i, "")
+    .replace(/^hauptfach\s+/i, "")
+    .trim();
+
+  if (!candidate) return null;
+
+  const en = MAJOR_MAP_DE_TO_EN[candidate];
+  if (!en) return null;
+
+  memory.majorEN = en;
+  memory.majorDE = prettyDE(candidate);
+
+  state.majorChatActive = true;
+  state.majorChatStep = 0;
+  return en;
+}
+
+// Conversation (EN + DE versions)
+function introEN(){
+  return `Hey! I'm Anna 🙂\nType a major in German (example: "Informatik") or type LIST.`;
+}
+function introDE(){
+  return `Hi! Ich bin Anna 🙂\nTipp einen Studiengang auf Deutsch (z.B. „Informatik“) oder schreib LISTE.`;
+}
+
+function majorIntroEN(){
+  const major = memory.majorEN || "your major";
+  return `Okay — ${major}. Quick question: what made you interested in ${major}? (1–2 sentences)`;
+}
+function majorIntroDE(){
+  const major = memory.majorDE || "dein Studiengang";
+  return `Okay — ${major}. Kurz und ehrlich: Warum interessiert dich ${major}? (1–2 Sätze)`;
+}
+
+function majorFollowupEN(userMsg){
+  state.lastTopic = userMsg;
+  const major = memory.majorEN || "your major";
+
+  if (state.majorChatStep === 0){
+    state.majorChatStep = 1;
+    return `Nice. With ${major}, what direction do you see yourself going: a job, grad school, or “I’m still exploring”?`;
+  }
+  if (state.majorChatStep === 1){
+    state.majorChatStep = 2;
+    return `What matters most to you right now: (A) money, (B) impact, (C) freedom/work-life, or (D) something else?`;
+  }
+  if (state.majorChatStep === 2){
+    state.majorChatStep = 3;
+    return `Real talk: what’s your biggest worry with ${major}—hard classes, writing, time management, or “what if it’s not for me”?`;
+  }
+
+  const support = [
+    `That makes sense. If you want, we can turn this into a tiny plan: 3 small steps for this week.`,
+    `I hear you. You don’t have to “figure it out” alone—tell me what’s due next and we’ll organize it.`,
+    `Okay. That sounds like pressure *and* motivation. What’s your next small step today?`
+  ];
+  return `${support[Math.floor(Math.random()*support.length)]}\nTell me: (1) what’s due next, and (2) how many hours you realistically have.`;
+}
+
+function majorFollowupDE(userMsg){
+  state.lastTopic = userMsg;
+  const major = memory.majorDE || "dein Studiengang";
+
+  if (state.majorChatStep === 0){
+    state.majorChatStep = 1;
+    return `Nice. Welche Richtung stellst du dir mit ${major} vor: Job, Grad School, oder „ich finde es erst mal spannend“?`;
+  }
+  if (state.majorChatStep === 1){
+    state.majorChatStep = 2;
+    return `Was ist dir bei ${major} wichtiger: (A) Geld, (B) Sinn/Impact, (C) Freiheit/Work-Life, oder (D) etwas anderes?`;
+  }
+  if (state.majorChatStep === 2){
+    state.majorChatStep = 3;
+    return `Real talk: Was macht dir bei ${major} am meisten Sorgen—schwere Kurse, Schreiben, Zeitmanagement, oder dass es „nicht passt“?`;
+  }
+
+  const support = [
+    `Verstanden. Das ist normal. Wenn du willst, machen wir daraus einen Mini-Plan: 3 kleine Schritte für diese Woche.`,
+    `Ich hör dich. Du musst das nicht alleine „ausrechnen“. Sag mir, was als Nächstes fällig ist, dann strukturieren wir es.`,
+    `Okay. Das klingt nach Druck—aber auch nach Motivation. Was ist dein nächster kleiner Schritt heute?`
+  ];
+  return `${support[Math.floor(Math.random()*support.length)]}\nSchreib: (1) Was ist als Nächstes fällig? (2) Wie viele Stunden hast du realistisch?`;
+}
+
+// Main router
+async function handleMessage(msg){
+  const n = normalize(msg);
+
+  // Commands
+  if (n === "reset" || n === "zurücksetzen" || n === "zurucksetzen"){
+    state.majorChatActive = false;
+    state.majorChatStep = 0;
+    memory.majorEN = "";
+    memory.majorDE = "";
+    await botRespond(
+      `Reset done. Type a major in German or type LIST.`,
+      `Alles zurückgesetzt. Tipp einen Studiengang auf Deutsch oder schreib LISTE.`
+    );
+    return;
+  }
+
+  if (n === "list" || n === "liste" || n === "majors" || n === "studiengänge" || n === "studiengange"){
+    await botRespond(
+      `Type one of these (in German):\n${listMajors()}`,
+      `Tipp einen davon (auf Deutsch):\n${listMajors()}`
+    );
+    return;
+  }
+
+  // Try to capture a major typed in German
+  const setMajor = trySetMajorFromGerman(msg);
+  if (setMajor){
+    // NOTE: we do NOT force German mode. You choose via the checkbox.
+    await botRespond(majorIntroEN(), majorIntroDE());
+    return;
+  }
+
+  // If major chat active, continue the flow
+  if (state.majorChatActive){
+    const replyEN = majorFollowupEN(msg);
+    const replyDE = majorFollowupDE(msg);
+    await botRespond(replyEN, replyDE);
+    return;
+  }
+
+  // Default guidance
+  await botRespond(
+    `Tell me your major (type it in German) or type LIST.\nExample: "Informatik"`,
+    `Sag mir deinen Studiengang (auf Deutsch) oder schreib LISTE.\nBeispiel: „Informatik“`
+  );
+}
+
+// Send logic
+async function send(){
+  const msg = (inputEl.value || "").trim();
+  if (!msg) return;
+
+  addBubble(msg, "me");
+  inputEl.value = "";
+  autosize();
+
+  await handleMessage(msg);
+}
+
+sendBtn.addEventListener("click", send);
+inputEl.addEventListener("input", autosize);
+inputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    send();
+  }
+});
+
+// Initial message (English first)
+chatEl.innerHTML = "";
+addBubble("…", "bot");
+botRespond(introEN(), introDE());
+</script>
+
+</body>
+</html>

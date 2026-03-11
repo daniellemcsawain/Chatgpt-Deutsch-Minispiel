@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Me</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+overflow:hidden;
+}
+
+/* Moving Gradient Background */
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(270deg,#ff0080,#7928ca,#2afadf,#00c6ff);
+background-size:800% 800%;
+animation:gradientMove 15s ease infinite;
+z-index:-1;
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* Contact Card */
+
+.contact-box{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:40px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+width:320px;
+text-align:center;
+}
+
+/* Title */
+
+.contact-box h1{
+margin-bottom:20px;
+}
+
+/* Inputs */
+
+.contact-box input,
+.contact-box textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+outline:none;
+}
+
+/* Button */
+
+.contact-box button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#ff0080;
+color:white;
+font-size:16px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.contact-box button:hover{
+background:#ff4da6;
+transform:scale(1.05);
+}
+
+/* email text */
+
+.email{
+margin-top:15px;
+font-size:14px;
+opacity:0.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="contact-box">
+
+<h1>Contact Me</h1>
+
+<form action="mailto:daniellemcsawain@gmail.com" method="post" enctype="text/plain">
+
+<input type="text" placeholder="Your Name" required>
+
+<input type="email" placeholder="Your Email" required>
+
+<textarea rows="4" placeholder="Your Message"></textarea>
+
+<button type="submit">Send Message</button>
+
+</form>
+
+<div class="email">
+or email directly: <br>
+<b>daniellemcsawain@gmail.com</b>
+</div>
+
+</div>
+
+</body>
+</html>

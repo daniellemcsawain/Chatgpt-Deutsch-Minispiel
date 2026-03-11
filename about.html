@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Me</title>
+
+<style>
+
+/* Page layout */
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* Animated Background */
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(270deg,#ff0080,#7928ca,#2afadf,#00c6ff);
+background-size:800% 800%;
+animation:gradientMove 15s ease infinite;
+z-index:-1;
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* Main container */
+
+.about-box{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:40px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+width:700px;
+max-width:90%;
+}
+
+/* Headings */
+
+h1{
+text-align:center;
+margin-bottom:30px;
+}
+
+/* Section spacing */
+
+.section{
+margin-bottom:25px;
+}
+
+/* Paragraph style */
+
+p{
+line-height:1.6;
+font-size:16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="about-box">
+
+<h1>About Me</h1>
+
+<div class="section">
+<h2>Who I Am</h2>
+<p>
+ My name is Danielle McSwain, I made this game to help my self learn german.
+  <br>
+I'm a college Student and Moved from Illinois to California when I was 9.
+  <br>
+I would like to say I'm an extrovert but I keep to myself and try to work on hobbies that will better my future.
+  <br>
+</p>
+</div>
+
+<div class="section">
+<h2>My Interests</h2>
+<p>
+My Hobbies include, Skating, Playing guitar, Surfing, Coding, Reading and Learning Languages
+Photos: 
+</p>
+</div>
+
+<div class="section">
+<h2>What I Study / Work On</h2>
+<p>
+ I Study Finance and work on webisites, my goal is to make one that everyone in my school will use. 
+ Though so far I'm only on HTML.
+</p>
+</div>
+
+<div class="section">
+<h2>My Goals</h2>
+<p>
+ My goal in life is to no regret my life in the end I hope I can make a difference for the future generation.
+</p>
+</div>
+
+<div class="section">
+</div>
+
+</div>
+
+</body>
+</html>

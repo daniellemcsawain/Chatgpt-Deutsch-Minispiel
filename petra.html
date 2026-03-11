@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Petra Chat Story</title>
+
+<style>
+:root{
+--bg: #0b0f1a;
+--phone: rgba(255,255,255,0.08);
+--stroke: rgba(255,255,255,0.16);
+--text: rgba(255,255,255,0.92);
+--muted: rgba(255,255,255,0.62);
+--me: rgba(120, 86, 255, 0.35);
+--bot: rgba(255,255,255,0.12);
+--shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+
+*{ box-sizing:border-box; }
+body{
+margin:0;
+min-height:100vh;
+display:grid;
+place-items:center;
+font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+color: var(--text);
+background: radial-gradient(900px 600px at 20% 20%, rgba(120,86,255,.25), transparent 60%),
+radial-gradient(900px 600px at 80% 60%, rgba(0,200,255,.18), transparent 55%),
+radial-gradient(900px 600px at 50% 90%, rgba(255,120,190,.12), transparent 60%),
+var(--bg);
+overflow:hidden;
+}
+
+/* subtle moving background */
+.float{
+position:fixed; inset:-40%;
+background:
+radial-gradient(circle at 30% 40%, rgba(255,255,255,.06), transparent 45%),
+radial-gradient(circle at 70% 60%, rgba(255,255,255,.05), transparent 45%),
+radial-gradient(circle at 55% 30%, rgba(255,255,255,.04), transparent 40%);
+filter: blur(18px);
+animation: drift 18s linear infinite;
+pointer-events:none;
+opacity:.9;
+}
+@keyframes drift{
+0%{ transform: translate3d(-2%, -2%, 0) rotate(0deg); }
+50%{ transform: translate3d(2%, 2%, 0) rotate(6deg); }
+100%{ transform: translate3d(-2%, -2%, 0) rotate(0deg); }
+}
+
+.phone{
+width:min(420px, 92vw);
+height:min(820px, 92vh);
+background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+border: 1px solid var(--stroke);
+border-radius: 34px;
+box-shadow: var(--shadow);
+overflow:hidden;
+display:flex;
+flex-direction:column;
+position:relative;
+backdrop-filter: blur(10px);
+}
+
+.topbar{
+display:flex;
+align-items:center;
+gap:12px;
+padding: 14px 16px;
+border-bottom: 1px solid rgba(255,255,255,0.10);
+background: rgba(0,0,0,0.18);
+}
+
+.avatar{
+width:44px; height:44px;
+border-radius:999px;
+border: 2px solid rgba(255,255,255,0.22);
+object-fit:cover;
+background: rgba(255,255,255,0.06);
+flex:0 0 auto;
+}
+
+.titlewrap{ line-height:1.1; }
+.titlewrap .name{ font-weight:700; font-size:14px; }
+.titlewrap .status{ font-size:12px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+.dot{ width:8px; height:8px; border-radius:999px; background:#27ff7a; box-shadow:0 0 14px rgba(39,255,122,.35); }
+
+.controls{
+margin-left:auto;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.pill{
+display:flex;
+align-items:center;
+gap:8px;
+padding:8px 10px;
+border: 1px solid rgba(255,255,255,.16);
+border-radius:999px;
+background: rgba(255,255,255,0.06);
+font-size:12px;
+color: var(--muted);
+user-select:none;
+}
+.pill input{ accent-color: white; }
+
+.chat{
+flex:1;
+padding: 16px;
+overflow:auto;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.bubble{
+max-width: 82%;
+padding: 10px 12px;
+border-radius: 16px;
+border: 1px solid rgba(255,255,255,0.12);
+backdrop-filter: blur(8px);
+animation: pop .14s ease-out;
+}
+@keyframes pop{ from{ transform: translateY(6px); opacity:0; } to{ transform: translateY(0); opacity:1; } }
+
+.bot{
+align-self:flex-start;
+background: var(--bot);
+border-top-left-radius: 8px;
+}
+.me{
+align-self:flex-end;
+background: var(--me);
+border-top-right-radius: 8px;
+}
+
+.meta{
+margin-top:6px;
+font-size:11px;
+color: rgba(255,255,255,0.55);
+}
+
+.typingRow{
+padding: 10px 16px 0 16px;
+height: 22px;
+color: rgba(255,255,255,0.6);
+font-size: 12px;
+}
+
+.composer{
+padding: 10px 12px 12px 12px;
+border-top: 1px solid rgba(255,255,255,0.10);
+background: rgba(0,0,0,0.18);
+}
+
+.inputRow{
+display:flex;
+gap:10px;
+align-items:flex-end;
+}
+
+.textbox{
+flex:1;
+display:flex;
+gap:8px;
+align-items:center;
+padding: 10px 12px;
+border-radius: 16px;
+border: 1px solid rgba(255,255,255,0.16);
+background: rgba(255,255,255,0.06);
+}
+
+textarea{
+width:100%;
+resize:none;
+border:0;
+outline:none;
+background:transparent;
+color: var(--text);
+font-size:14px;
+line-height:1.35;
+max-height:90px;
+min-height:22px;
+}
+
+button{
+border:0;
+cursor:pointer;
+padding: 12px 14px;
+border-radius: 16px;
+color: white;
+background: rgba(255,255,255,0.14);
+border: 1px solid rgba(255,255,255,0.18);
+transition: transform .08s ease, background .2s ease;
+}
+button:hover{ background: rgba(255,255,255,0.18); }
+button:active{ transform: translateY(1px); }
+
+/* fake iOS keyboard look */
+.keyboard{
+margin-top: 10px;
+border-radius: 18px;
+padding: 10px;
+background: rgba(255,255,255,0.05);
+border: 1px solid rgba(255,255,255,0.10);
+}
+.row{
+display:grid;
+grid-template-columns: repeat(10, 1fr);
+gap:6px;
+margin-bottom:6px;
+}
+.key{
+text-align:center;
+padding: 10px 0;
+border-radius: 12px;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.10);
+color: rgba(255,255,255,0.82);
+font-size: 12px;
+user-select:none;
+}
+.row:last-child{ margin-bottom:0; }
+.row.r2{ grid-template-columns: repeat(9, 1fr); margin-left: 12px; margin-right: 12px; }
+.row.r3{ grid-template-columns: 1.2fr repeat(7, 1fr) 1.2fr; }
+.row.r4{ grid-template-columns: 1.5fr 1fr 4fr 1fr 1.5fr; }
+.key.wide{ font-size: 12px; }
+
+.hint{
+position:absolute;
+top: 10px;
+left: 50%;
+transform: translateX(-50%);
+font-size: 11px;
+color: rgba(255,255,255,0.45);
+opacity: .9;
+pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+<div class="float"></div>
+
+<div class="phone" role="application" aria-label="Chat story phone">
+<div class="hint">Tip: press Enter to send • Shift+Enter = new line</div>
+
+<div class="topbar">
+<img class="avatar" src="petra.png" alt="petra avatar" />
+<div class="titlewrap">
+<div class="name">Petra</div>
+<div class="status"><span class="dot"></span><span id="statusText">online</span></div>
+</div>
+
+<div class="controls">
+<label class="pill" title="Show German translations for Petra's messages">
+<input id="deToggle" type="checkbox" />
+German mode
+</label>
+</div>
+</div>
+
+<div id="chat" class="chat" aria-live="polite"></div>
+<div class="typingRow" id="typingRow"></div>
+
+<div class="composer">
+<div class="inputRow">
+<div class="textbox">
+<textarea id="input" rows="1" placeholder="Message Petra…"></textarea>
+</div>
+<button id="sendBtn">Send</button>
+</div>
+
+<div class="keyboard" aria-hidden="true">
+<div class="row">
+<div class="key">Q</div><div class="key">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div>
+<div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div>
+</div>
+<div class="row r2">
+<div class="key">A</div><div class="key">S</div><div class="key">D</div><div class="key">F</div><div class="key">G</div>
+<div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div>
+</div>
+<div class="row r3">
+<div class="key wide">123</div>
+<div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div>
+<div class="key">B</div><div class="key">N</div><div class="key">M</div>
+<div class="key wide">⌫</div>
+</div>
+<div class="row r4">
+<div class="key wide">😊</div>
+<div class="key wide">🌐</div>
+<div class="key wide">space</div>
+<div class="key wide">.</div>
+<div class="key wide">return</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// ---------------------------
+// PETRA DATE-PLANNER ROUTES (EN + DE)
+// - What the player types triggers a response.
+// - German mode toggles Petra's replies.
+// - FIX: accepts German user inputs too (Ja/Nein/Strand/Stadt/Wald/Café etc.)
+// ---------------------------
+
+const storyRoutes = [
+// Start / greeting
+{
+match: [
+// English
+"hi", "hey", "hello", "yo",
+// German
+"hallo", "hey", "hi", "guten abend", "servus"
+],
+reply: {
+en: "Hey… I was thinking about you today. Do you want to go somewhere with me tonight?",
+de: "Hey… ich hab heute an dich gedacht. Willst du heute Abend mit mir irgendwohin gehen?"
+}
+},
+
+// YES / NO (English + German)
+{
+match: [
+// English
+"yes","yeah","yess","sure","okay","ok","im down","i'm down",
+// German
+"ja","jap","klar","sicher","ok","okay","bin dabei","gerne"
+],
+reply: {
+en: "Nothing fancy. Just us and a place we choose. Where should we start? BEACH / CITY / FOREST / CAFÉ",
+de: "Nichts Besonderes. Nur wir und ein Ort, den wir wählen. Wo sollen wir anfangen? STRAND / STADT / WALD / CAFÉ"
+}
+},
+{
+match: [
+// English
+"no","nah","not tonight",
+// German
+"nein","nee","nicht heute","nicht heute abend","nicht heute abend"
+],
+reply: {
+en: "That’s okay. Another night then. If you change your mind… type YES.",
+de: "Schon okay. Dann ein anderes Mal. Wenn du es dir anders überlegst… schreib YES oder JA."
+}
+},
+
+// Place choice: BEACH / STRAND
+{
+match: ["beach","the beach","strand","am strand"],
+reply: {
+en: "The beach? I like that idea. Do we WALK along the water… or watch the SUNSET?",
+de: "Der Strand? Das gefällt mir. Gehen wir am Wasser entlang… oder schauen wir den SONNENUNTERGANG?"
+}
+},
+{
+match: ["walk","walk along","spazieren","laufen","spaziergang","am wasser entlang"],
+reply: {
+en: "Okay, let's walk. The sand is cold but the water is warm. Do we TALK about life… or stay in SILENCE?",
+de: "Okay, lass uns laufen. Der Sand ist kalt, aber das Wasser ist warm. Reden wir über das Leben… oder bleiben wir STILL?"
+}
+},
+{
+match: ["talk","talk about life","reden","quatschen","sprechen"],
+reply: {
+en: "You always ask interesting questions. What’s something you’ve always wanted to do?",
+de: "Du stellst immer interessante Fragen. Was wolltest du schon immer mal machen?"
+}
+},
+{
+match: ["silence","quiet","still","stille","schweigen"],
+reply: {
+en: "I like this. No noise. Just the ocean. Sometimes silence says more than words.",
+de: "Ich mag das. Keine Geräusche. Nur das Meer. Manchmal sagt Stille mehr als Worte."
+}
+},
+{
+match: ["sunset","the sunset","sonnenuntergang"],
+reply: {
+en: "Good choice. The sky is turning orange and purple. Do we SIT close… or LIE DOWN in the sand?",
+de: "Gute Wahl. Der Himmel wird orange und lila. SITzen wir nah… oder legen wir uns in den Sand?"
+}
+},
+{
+match: ["sit","sit close","sitzen","hinsetzen","setz dich"],
+reply: {
+en: "Okay… come closer. If you could pause one moment forever, would it be like this?",
+de: "Okay… komm näher. Wenn du einen Moment für immer anhalten könntest, wäre es dieser?"
+}
+},
+{
+match: ["lie down","lie","lay down","hinlegen","legen","wir legen uns hin"],
+reply: {
+en: "We lie back and the world turns quiet. Tell me what you see in the clouds before they disappear.",
+de: "Wir legen uns hin und die Welt wird still. Sag mir, was du in den Wolken siehst, bevor sie verschwinden."
+}
+},
+
+// Place choice: CITY / STADT
+{
+match: ["city","the city","stadt","in die stadt"],
+reply: {
+en: "The city at night is beautiful. What should we do first? ROOFTOP / STREET FOOD / ARCADE",
+de: "Die Stadt bei Nacht ist wunderschön. Was machen wir zuerst? DACHTERRASSE / STREET FOOD / ARCADE"
+}
+},
+{
+match: ["rooftop","roof top","dach","dachterrasse","dachterasse","dachbar"],
+reply: {
+en: "Wow… the whole city looks different from up here. WATCH the skyline… or take PHOTOS together?",
+de: "Wow… von hier oben sieht die Stadt anders aus. Schauen wir die Skyline an… oder machen wir FOTOS zusammen?"
+}
+},
+{
+match: ["watch","watch skyline","schauen","anschauen","skyline anschauen"],
+reply: {
+en: "We watch the skyline and pretend time isn’t real. If you had to chase one dream, what is it?",
+de: "Wir schauen die Skyline an und tun so, als wäre Zeit nicht real. Wenn du einen Traum jagen müsstest—welcher?"
+}
+},
+{
+match: ["photos","pictures","fotos","foto","bilder","selfie","selfies"],
+reply: {
+en: "Okay— but no hiding. I want a real smile. One photo… then you tell me a secret.",
+de: "Okay— aber nicht verstecken. Ich will ein echtes Lächeln. Ein Foto… dann erzählst du mir ein Geheimnis."
+}
+},
+{
+match: ["street food","streetfood","essen","snack","streetfood essen"],
+reply: {
+en: "Best idea ever. What do we get? TACOS / RAMEN / ICE CREAM",
+de: "Beste Idee überhaupt. Was holen wir? TACOS / RAMEN / EIS"
+}
+},
+{
+match: ["tacos","taco"],
+reply: {
+en: "Tacos. Perfect. Spicy or mild?",
+de: "Tacos. Perfekt. Scharf oder mild?"
+}
+},
+{
+match: ["ramen"],
+reply: {
+en: "Ramen it is. Do we share one bowl… or get two and compare?",
+de: "Ramen also. Teilen wir eine Schüssel… oder holen wir zwei und vergleichen?"
+}
+},
+{
+match: ["ice cream","icecream","cocoa","eis","eiscreme","ice"],
+reply: {
+en: "Ice cream on a night out? You’re cute. Pick a flavor for me—no boring answers.",
+de: "Eis am Abend? Du bist süß. Such mir eine Sorte aus—keine langweiligen Antworten."
+}
+},
+{
+match: ["arcade","spielhalle","automaten","arcade hall"],
+reply: {
+en: "You’re going to lose. First game? RACING / DANCE / AIR HOCKEY",
+de: "Du wirst verlieren. Erstes Spiel? RACING / DANCE / AIR HOCKEY"
+}
+},
+{
+match: ["racing","rennen","autorennen"],
+reply: {
+en: "Winner chooses what we do next. No excuses 🙂",
+de: "Der Sieger entscheidet, was wir als Nächstes machen. Keine Ausreden 🙂"
+}
+},
+{
+match: ["dance","tanzen","tanzspiel"],
+reply: {
+en: "Dance game… brave. If you fall, I’m pretending I didn’t see it.",
+de: "Tanzspiel… mutig. Wenn du hinfällst, tue ich so, als hätte ich’s nicht gesehen."
+}
+},
+{
+match: ["air hockey","airhockey","air-hockey"],
+reply: {
+en: "Air hockey. Fast hands, huh? Ready? First to 7.",
+de: "Air-Hockey. Schnelle Hände, hm? Bereit? Wer zuerst 7 hat."
+}
+},
+
+// Place choice: FOREST / WALD
+{
+match: ["forest","woods","wald","im wald"],
+reply: {
+en: "The forest is quiet tonight. Where do we go? TRAIL / LAKE / LOOKOUT",
+de: "Der Wald ist heute ruhig. Wohin gehen wir? WEG / SEE / AUSSICHT"
+}
+},
+{
+match: ["trail","path","weg","pfad","wanderweg"],
+reply: {
+en: "Follow me. I know a hidden path. EXPLORE… or make a FIRE?",
+de: "Komm mit. Ich kenne einen versteckten Weg. ERKUNDEN… oder ein FEUER machen?"
+}
+},
+{
+match: ["explore","exploring","erkunden","erforschen"],
+reply: {
+en: "We keep walking until the world feels far away. Tell me one thing you’re proud of—no jokes.",
+de: "Wir laufen weiter, bis die Welt weit weg wirkt. Sag mir eine Sache, auf die du stolz bist—keine Witze."
+}
+},
+{
+match: ["fire","campfire","feuer","lagerfeuer"],
+reply: {
+en: "A small fire. Warm hands. Warm cheeks. Do we tell stories… or just watch the sparks?",
+de: "Ein kleines Feuer. Warme Hände. Warme Wangen. Erzählen wir Geschichten… oder schauen wir nur die Funken an?"
+}
+},
+{
+match: ["lake","see","am see"],
+reply: {
+en: "The water is completely still. SKIP ROCKS… or sit on the DOCK?",
+de: "Das Wasser ist ganz still. Steine FLITZEN lassen… oder auf den STEG setzen?"
+}
+},
+{
+match: ["skip rocks","skip","skipping","steine","steine flitzen","flitzen"],
+reply: {
+en: "Okay. Let’s see who gets the most skips. Loser answers a serious question.",
+de: "Okay. Mal sehen, wer die meisten Sprünge schafft. Der Verlierer beantwortet eine ernste Frage."
+}
+},
+{
+match: ["dock","steg","auf den steg","steg sitzen"],
+reply: {
+en: "We sit on the dock and let our feet hover over the water. If you could redo one day… would you?",
+de: "Wir sitzen auf dem Steg und lassen die Füße über dem Wasser schweben. Wenn du einen Tag wiederholen könntest… würdest du?"
+}
+},
+{
+match: ["lookout","viewpoint","aussicht","aussichtspunkt","blick"],
+reply: {
+en: "You can see the whole valley from here. Stay for the STARS… or HEAD BACK?",
+de: "Von hier sieht man das ganze Tal. Bleiben wir für die STERNE… oder gehen wir ZURÜCK?"
+}
+},
+{
+match: ["stars","star","sterne","stern"],
+reply: {
+en: "We stay for the stars. Make a wish—don’t tell me what it is.",
+de: "Wir bleiben für die Sterne. Wünsch dir was—sag mir nicht, was es ist."
+}
+},
+{
+match: ["head back","back","zurück","wir gehen zurück","heim","nach hause"],
+reply: {
+en: "Okay. We head back before we freeze. But next time… we stay longer.",
+de: "Okay. Wir gehen zurück, bevor wir frieren. Aber nächstes Mal… bleiben wir länger."
+}
+},
+
+// Place choice: CAFÉ
+{
+match: ["café","cafe","kaffeehaus","ins café","ins cafe"],
+reply: {
+en: "A quiet café sounds perfect. What do you order? COFFEE / TEA / HOT CHOCOLATE",
+de: "Ein ruhiges Café klingt perfekt. Was bestellst du? KAFFEE / TEE / HEISSE SCHOKOLADE"
+}
+},
+{
+match: ["coffee","kaffee"],
+reply: {
+en: "Strong choice. Talk about the FUTURE… or CHILDHOOD stories?",
+de: "Starke Wahl. Reden wir über die ZUKUNFT… oder KINDHEITS-Geschichten?"
+}
+},
+{
+match: ["future","zukunft"],
+reply: {
+en: "Okay. Future talk. If we could go anywhere next, where would you take me?",
+de: "Okay. Zukunfts-Talk. Wenn wir als Nächstes irgendwohin könnten—wohin würdest du mich bringen?"
+}
+},
+{
+match: ["childhood","kindheit","früher","als kind"],
+reply: {
+en: "Tell me a childhood story. A real one. I’ll tell you mine after.",
+de: "Erzähl mir eine Kindheitsgeschichte. Eine echte. Danach erzähle ich dir meine."
+}
+},
+{
+match: ["tea","tee"],
+reply: {
+en: "This place smells like cinnamon. WINDOW seat… or OUTSIDE?",
+de: "Hier riecht es nach Zimt. Fensterplatz… oder DRAUSSEN?"
+}
+},
+{
+match: ["window","fenster","am fenster","fensterplatz"],
+reply: {
+en: "Window seat. Perfect people-watching spot. Pick someone outside and make up their story with me.",
+de: "Fensterplatz. Perfekt zum Leute beobachten. Such dir jemanden draußen aus und erfinde mit mir seine Geschichte."
+}
+},
+{
+match: ["outside","draußen","draussen"],
+reply: {
+en: "Outside. Cold air, warm drinks. Hold my hands for one second—just to warm them.",
+de: "Draußen. Kalte Luft, warme Getränke. Halt meine Hände kurz—nur damit sie warm werden."
+}
+},
+{
+match: ["hot chocolate","hotchocolate","cocoa","heiße schokolade","heisse schokolade","schokolade"],
+reply: {
+en: "Now this is a real date. Extra marshmallows? YES / NO",
+de: "Jetzt ist das ein echtes Date. Extra Marshmallows? JA / NEIN"
+}
+},
+
+// Soft ending line (you can trigger by typing END)
+{
+match: ["end","goodnight","gn","gute nacht","nacht","tschüss","tschuss"],
+reply: {
+en: "Tonight turned out better than I expected. Next time… you pick the place again. I’m glad you came with me.",
+de: "Der Abend war besser, als ich erwartet habe. Nächstes Mal… suchst du den Ort wieder aus. Ich bin froh, dass du mit mir gekommen bist."
+}
+}
+];
+
+// Fallback if nothing matches
+const fallback = {
+en: "I don’t understand that yet. Try: HI/ HALLO, YES/ JA, then BEACH/ STRAND / CITY/ STADT / FOREST/ WALD / CAFÉ.",
+de: "Das verstehe ich noch nicht. Versuch: HI/ HALLO, YES/ JA, dann STRAND / STADT / WALD / CAFÉ."
+};
+
+// ---------------------------
+// UI helpers
+// ---------------------------
+const chatEl = document.getElementById("chat");
+const inputEl = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const typingRow = document.getElementById("typingRow");
+const deToggle = document.getElementById("deToggle");
+const statusText = document.getElementById("statusText");
+
+function nowTime(){
+return new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}
+
+function addBubble(text, who="bot"){
+const bubble = document.createElement("div");
+bubble.className = `bubble ${who}`;
+bubble.textContent = text;
+
+const meta = document.createElement("div");
+meta.className = "meta";
+meta.textContent = nowTime();
+
+bubble.appendChild(meta);
+chatEl.appendChild(bubble);
+chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function setTyping(isTyping){
+typingRow.textContent = isTyping
+? (deToggle.checked ? "Petra tippt…" : "Petra is typing…")
+: "";
+}
+
+function normalize(s){
+return (s || "")
+.trim()
+.toLowerCase()
+// keep letters/numbers/spaces and also German chars, remove punctuation
+.replace(/[^\p{L}\p{N}\s!?]/gu, "")
+// collapse multiple spaces
+.replace(/\s+/g, " ");
+}
+
+function findReply(userText){
+const n = normalize(userText);
+for (const route of storyRoutes){
+for (const m of route.match){
+const nm = normalize(m);
+
+// exact
+if (n === nm) return route.reply;
+
+// starts with (for things like "yes please")
+if (n.startsWith(nm + " ")) return route.reply;
+
+// contains whole word
+if ((" " + n + " ").includes(" " + nm + " ")) return route.reply;
+}
+}
+return null;
+}
+
+async function botRespond(replyObj){
+setTyping(true);
+const text = deToggle.checked ? replyObj.de : replyObj.en;
+const delay = Math.min(1400, 400 + text.length * 18);
+await new Promise(r => setTimeout(r, delay));
+setTyping(false);
+addBubble(text, "bot");
+}
+
+function autosize(){
+inputEl.style.height = "auto";
+inputEl.style.height = Math.min(inputEl.scrollHeight, 90) + "px";
+}
+
+function refreshComposerLanguage(){
+inputEl.placeholder = deToggle.checked ? "Schreib Petra…" : "Message Petra…";
+statusText.textContent = deToggle.checked ? "online" : "online";
+}
+
+deToggle.addEventListener("change", refreshComposerLanguage);
+
+// ---------------------------
+// send logic
+// ---------------------------
+async function send(){
+const raw = inputEl.value;
+const msg = raw.trim();
+if (!msg) return;
+
+addBubble(msg, "me");
+inputEl.value = "";
+autosize();
+
+const replyObj = findReply(msg) || fallback;
+await botRespond(replyObj);
+}
+
+sendBtn.addEventListener("click", send);
+inputEl.addEventListener("input", autosize);
+
+inputEl.addEventListener("keydown", (e) => {
+if (e.key === "Enter" && !e.shiftKey){
+e.preventDefault();
+send();
+}
+});
+
+// Initial messages
+addBubble("…", "bot");
+refreshComposerLanguage();
+botRespond({
+en: "Hey… I was thinking about you today. Type HI to start. (You can also type HALLO.)",
+de: "Hey… ich hab heute an dich gedacht. Schreib HI, um zu starten. (Du kannst auch HALLO schreiben.)"
+});
+
+</script>
+
+</body>
+</html>
